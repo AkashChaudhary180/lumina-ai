@@ -1,292 +1,3 @@
-# # from dotenv import load_dotenv
-
-# # from langchain_groq import ChatGroq
-
-# # from langchain_core.messages import (
-# #     SystemMessage,
-# #     HumanMessage,
-# #     AIMessage
-# # )
-
-# # load_dotenv()
-
-# # llm = ChatGroq(
-# #     model="llama-3.3-70b-versatile"
-# # )
-
-# # # Store conversation history
-# # chat_history = [
-# #     SystemMessage(
-# #         content="You are a helpful AI assistant."
-# #     )
-# # ]
-
-# # while True:
-# #     user_input = input("You: ")
-
-# #     if user_input.lower() == "exit":
-# #         break
-
-# #     # Add user's message to history
-# #     chat_history.append(
-# #         HumanMessage(content=user_input)
-# #     )
-
-# #     # Send complete history to model
-# #     response = llm.invoke(chat_history)
-
-# #     print("Bot:", response.content)
-
-# #     # Add AI response to history
-# #     chat_history.append(
-# #         AIMessage(content=response.content)
-# #     )
-
-
-
-# import streamlit as st
-# from dotenv import load_dotenv
-
-# from langchain_groq import ChatGroq
-# from langchain_core.messages import (
-#     SystemMessage,
-#     HumanMessage,
-#     AIMessage
-# )
-
-# # =====================================================
-# # CONFIG
-# # =====================================================
-
-# load_dotenv()
-
-# st.set_page_config(
-#     page_title="AkashGPT",
-#     page_icon="🤖",
-#     layout="wide",
-#     initial_sidebar_state="expanded"
-# )
-
-# # =====================================================
-# # CUSTOM CSS
-# # =====================================================
-
-# st.markdown("""
-# <style>
-
-# .main {
-#     padding-top: 1rem;
-# }
-
-# .block-container {
-#     max-width: 1100px;
-# }
-
-# .chat-title {
-#     text-align:center;
-#     font-size:3rem;
-#     font-weight:700;
-#     margin-bottom:0px;
-# }
-
-# .chat-subtitle {
-#     text-align:center;
-#     color:gray;
-#     margin-bottom:30px;
-# }
-
-# [data-testid="stChatMessage"] {
-#     border-radius:16px;
-#     padding:10px;
-# }
-
-# .stChatInputContainer {
-#     padding-bottom:20px;
-# }
-
-# </style>
-# """, unsafe_allow_html=True)
-
-# # =====================================================
-# # SIDEBAR
-# # =====================================================
-
-# with st.sidebar:
-
-#     st.title("⚙️ Settings")
-
-#     model_name = st.selectbox(
-#         "Choose Model",
-#         [
-#             "llama-3.3-70b-versatile",
-#             "llama3-70b-8192",
-#             "llama3-8b-8192"
-#         ]
-#     )
-
-#     temperature = st.slider(
-#         "Temperature",
-#         min_value=0.0,
-#         max_value=1.5,
-#         value=0.7,
-#         step=0.1
-#     )
-
-#     max_history = st.slider(
-#         "History Size",
-#         min_value=5,
-#         max_value=50,
-#         value=20
-#     )
-
-#     if st.button("🗑️ Clear Chat"):
-#         st.session_state.messages = [
-#             SystemMessage(
-#                 content="You are a helpful AI assistant."
-#             )
-#         ]
-#         st.rerun()
-
-# # =====================================================
-# # MODEL
-# # =====================================================
-
-# llm = ChatGroq(
-#     model=model_name,
-#     temperature=temperature
-# )
-
-# # =====================================================
-# # SESSION STATE
-# # =====================================================
-
-# if "messages" not in st.session_state:
-
-#     st.session_state.messages = [
-#         SystemMessage(
-#             content="""
-# You are AkashGPT.
-
-# You are a highly intelligent AI assistant.
-# Give clear, concise and useful answers.
-
-# When giving code:
-# - Use proper formatting
-# - Explain important parts
-# - Prefer modern best practices
-
-# Be friendly and professional.
-# """
-#         )
-#     ]
-
-# # =====================================================
-# # HEADER
-# # =====================================================
-
-# st.markdown(
-#     '<div class="chat-title">🤖 AkashGPT</div>',
-#     unsafe_allow_html=True
-# )
-
-# st.markdown(
-#     '<div class="chat-subtitle">Powered by Groq + LangChain + Llama</div>',
-#     unsafe_allow_html=True
-# )
-
-# # =====================================================
-# # DISPLAY HISTORY
-# # =====================================================
-
-# for msg in st.session_state.messages:
-
-#     if isinstance(msg, HumanMessage):
-
-#         with st.chat_message("user"):
-#             st.markdown(msg.content)
-
-#     elif isinstance(msg, AIMessage):
-
-#         with st.chat_message("assistant"):
-#             st.markdown(msg.content)
-
-# # =====================================================
-# # INPUT
-# # =====================================================
-
-# prompt = st.chat_input(
-#     "Message AkashGPT..."
-# )
-
-# if prompt:
-
-#     # Display User Message
-
-#     with st.chat_message("user"):
-#         st.markdown(prompt)
-
-#     st.session_state.messages.append(
-#         HumanMessage(content=prompt)
-#     )
-
-#     # Keep history manageable
-
-#     if len(st.session_state.messages) > max_history:
-
-#         system_msg = st.session_state.messages[0]
-
-#         st.session_state.messages = (
-#             [system_msg]
-#             + st.session_state.messages[-(max_history-1):]
-#         )
-
-#     # Assistant Response
-
-#     with st.chat_message("assistant"):
-
-#         response_placeholder = st.empty()
-
-#         full_response = ""
-
-#         try:
-
-#             for chunk in llm.stream(
-#                 st.session_state.messages
-#             ):
-
-#                 if chunk.content:
-
-#                     full_response += chunk.content
-
-#                     response_placeholder.markdown(
-#                         full_response + "▌"
-#                     )
-
-#             response_placeholder.markdown(
-#                 full_response
-#             )
-
-#             st.session_state.messages.append(
-#                 AIMessage(content=full_response)
-#             )
-
-#         except Exception as e:
-
-#             st.error(
-#                 f"Error: {str(e)}"
-#             )
-
-# # =====================================================
-# # FOOTER
-# # =====================================================
-
-# st.divider()
-
-# st.caption(
-#     "Built with Streamlit • LangChain • Groq"
-# ) 
-
-
 
 import streamlit as st
 from dotenv import load_dotenv
@@ -298,9 +9,6 @@ from langchain_core.messages import (
 )
 import uuid
 
-# -----------------------
-# CONFIG
-# -----------------------
 
 load_dotenv()
 
@@ -310,9 +18,6 @@ st.set_page_config(
     layout="wide"
 )
 
-# -----------------------
-# CUSTOM CSS
-# -----------------------
 
 if "theme" not in st.session_state:
     st.session_state.theme = "Dark"
@@ -368,9 +73,6 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
-# -----------------------
-# SESSION STATE
-# -----------------------
 
 if "chats" not in st.session_state:
 
@@ -389,16 +91,12 @@ if "chats" not in st.session_state:
 
     st.session_state.current_chat = first_chat
 
-# -----------------------
-# SIDEBAR
-# -----------------------
 
 with st.sidebar:
 
     st.markdown("# 🧠 Lumina AI")
     st.caption("Your Intelligent AI Companion")
 
-    # NEW CHAT
 
     if st.button(
         "➕ New Chat",
@@ -422,7 +120,6 @@ with st.sidebar:
 
     st.divider()
 
-    # SEARCH
 
     search = st.text_input(
         "🔍 Search Chats",
@@ -431,7 +128,6 @@ with st.sidebar:
 
     st.markdown("### 💬 Chats")
 
-    # CHAT HISTORY
 
     for chat_id, chat_data in reversed(
         list(st.session_state.chats.items())
@@ -457,8 +153,6 @@ with st.sidebar:
             st.rerun()
 
     st.divider()
-
-    # SETTINGS
 
     with st.expander(
         "⚙️ Settings",
@@ -497,8 +191,6 @@ with st.sidebar:
 
     st.divider()
 
-    # ACCOUNT
-
     with st.expander(
         "👤 Account",
         expanded=False
@@ -514,18 +206,12 @@ with st.sidebar:
             """
         )
 
-# -----------------------
-# MODEL
-# -----------------------
 
 llm = ChatGroq(
     model=model_name,
     temperature=temperature
 )
 
-# -----------------------
-# CURRENT CHAT
-# -----------------------
 
 current_chat = st.session_state.chats[
     st.session_state.current_chat
@@ -533,10 +219,6 @@ current_chat = st.session_state.chats[
 
 messages = current_chat["messages"]
 
-
-# -----------------------
-# HEADER
-# -----------------------
 
 st.markdown(
     """
@@ -573,9 +255,6 @@ if len(messages) == 1:
         """
     )
 
-# -----------------------
-# DISPLAY MESSAGES
-# -----------------------
 
 for msg in messages:
 
@@ -595,9 +274,6 @@ for msg in messages:
         ):
             st.markdown(msg.content)
 
-# -----------------------
-# CHAT INPUT
-# -----------------------
 
 prompt = st.chat_input(
     "Message Lumina AI..."
@@ -614,8 +290,6 @@ if prompt:
     messages.append(
         HumanMessage(content=prompt)
     )
-
-    # Generate title from first user message
 
     if current_chat["title"] == "New Chat":
 
